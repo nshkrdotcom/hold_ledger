@@ -41,4 +41,4 @@ class CIEnvironmentTest(unittest.TestCase):
             self.assertEqual(env['ELAN_TOOLCHAIN'], (ROOT / 'lean-toolchain').read_text().strip())
             result = subprocess.run(['lake', '--version'], cwd=ROOT, env=env,
                                     check=True, capture_output=True, text=True, timeout=30)
-            self.assertIn('4.35.0', result.stdout)
+            self.assertIn('4.36.0', result.stdout)

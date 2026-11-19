@@ -16,7 +16,7 @@ def main() -> int:
     parser.add_argument('export', type=Path)
     args = parser.parse_args()
     export = args.export.resolve(strict=True)
-    prefix = (ROOT / '.local/lean-4.35.0-linux').resolve(strict=True)
+    prefix = (ROOT / '.local/lean-4.36.0-linux').resolve(strict=True)
     binary = prefix / 'bin/nanoda_bin'
     sandbox = shutil.which('bwrap')
     if not sandbox:

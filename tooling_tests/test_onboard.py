@@ -21,8 +21,8 @@ class PreflightTests(unittest.TestCase):
                 "elixir": "Elixir 1.20.5 (compiled with Erlang/OTP 29)",
                 "mix": "Mix 1.20.5 (compiled with Erlang/OTP 29)",
                 "otp": "29.1.2", "git": "git version 2.53.0",
-                "elan": "elan 4.1.2", "lean": "Lean (version 4.35.0, x86_64)",
-                "lake": "Lake version 5.0.0-src (Lean version 4.35.0)",
+                "elan": "elan 4.1.2", "lean": "Lean (version 4.36.0, x86_64)",
+                "lake": "Lake version 5.0.0-src (Lean version 4.36.0)",
                 "bwrap": "bubblewrap 0.11.1",
             }.items()
         }
@@ -48,7 +48,7 @@ class PreflightTests(unittest.TestCase):
 
     def test_wrong_proof_version(self):
         for name in ("lean", "lake"):
-            changed = {**self.results, name: {"status": "ok", "output": self.results[name]["output"].replace("4.35.0", "4.35.1")}}
+            changed = {**self.results, name: {"status": "ok", "output": self.results[name]["output"].replace("4.36.0", "4.36.1")}}
             self.assertTrue(validate("proofs", changed))
 
     def test_bad_runtime_prevents_installation(self):

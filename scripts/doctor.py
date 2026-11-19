@@ -16,7 +16,7 @@ def check(argv: list[str]) -> dict:
     if path is None:
         return {"tool": argv[0], "command": argv, "status": "missing", "output": None}
     if argv[0] in ("lean", "lake") and shutil.which("elan"):
-        argv = ["elan", "run", "leanprover/lean4:v4.35.0", *argv]
+        argv = ["elan", "run", "leanprover/lean4:v4.36.0", *argv]
     try:
         result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=20, check=False)
         output = result.stdout + ("\n" + result.stderr if result.stderr else "")

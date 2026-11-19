@@ -63,7 +63,7 @@ def check_export(export: Path, *, label: str, timeout: int) -> dict:
     base = ROOT / 'tmp/verification/checkers'
     base.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix=label + '-', dir=base))
-    prefix = (ROOT / '.local/lean-4.35.0-linux').resolve(strict=True)
+    prefix = (ROOT / '.local/lean-4.36.0-linux').resolve(strict=True)
     started = time.monotonic()
 
     def run_checker(name):

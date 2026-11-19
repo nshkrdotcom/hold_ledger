@@ -11,7 +11,7 @@ from pathlib import Path
 
 from provision import ROOT, PINS, local_env
 
-LYNX_COMMIT = "6968d72cb99211eb9cab973e067f24a18cacfb3e"
+LYNX_COMMIT = "f57c29fd3756fa4ae5bc5ab620376e1ae9c6950b"
 ELIXIR = "1.20.5"
 OTP = "29.1.2"
 UV = "0.12.6"
@@ -58,7 +58,7 @@ def main() -> int:
             raise RuntimeError("uv version drift")
         if outputs["python"] != f"Python {PYTHON}":
             raise RuntimeError("Python version drift")
-        if not re.search(r"Lean \(version 4\.35\.0", outputs["lean"]):
+        if not re.search(r"Lean \(version " + re.escape(PINS["lean"]["version"]) + r",", outputs["lean"]):
             raise RuntimeError("Lean version drift")
         if "Lake version 5.0.0" not in outputs["lake"]:
             raise RuntimeError("Lake version drift")

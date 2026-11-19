@@ -36,7 +36,7 @@ defmodule HoldLedger.MixProject do
       {:ex_doc, "~> 0.40.4", only: :dev, runtime: false},
       {:lynx,
        git: "https://github.com/josevalim/lynx.git",
-       ref: "6968d72cb99211eb9cab973e067f24a18cacfb3e",
+       ref: "f57c29fd3756fa4ae5bc5ab620376e1ae9c6950b",
        only: :test},
       {:stream_data, "~> 1.4.0", only: :test, runtime: false}
     ]

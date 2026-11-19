@@ -26,8 +26,8 @@ def validate(profile: str, results: dict) -> list[str]:
         "git": r"git version ",
     }
     if profile == "proofs":
-        patterns.update({"elan": r"elan ", "lean": r"Lean \(version 4\.35\.0(?:[ ,)])",
-                         "lake": r"Lean version 4\.35\.0(?:[ ,)])",
+        patterns.update({"elan": r"elan ", "lean": r"Lean \(version 4\.36\.0(?:[ ,)])",
+                         "lake": r"Lean version 4\.36\.0(?:[ ,)])",
                          "bwrap": r"bubblewrap "})
     help_text = {
         "elixir": "Please expose your existing Elixir 1.20.5 (built with OTP 29) on PATH; if using asdf, activate that environment. We will not replace it.",
@@ -87,7 +87,7 @@ def main() -> int:
         # Listing installed toolchains is read-only. Do not invoke Elan shims
         # for Lean/Lake until the pinned toolchain exists: shims can download.
         installed = check(["elan", "toolchain", "list"])
-        pinned = "leanprover/lean4:v4.35.0"
+        pinned = "leanprover/lean4:v4.36.0"
         ready = installed["status"] == "ok" and any(
             line.split()[0] == pinned for line in (installed["output"] or "").splitlines() if line.split()
         )
@@ -102,7 +102,7 @@ def main() -> int:
                              "output": "Not invoked: pinned Elan toolchain not confirmed installed; run onboard.py --provision to install locally."}
         else:
             if name in ("lean", "lake"):
-                command = ["elan", "run", "leanprover/lean4:v4.35.0", *command]
+                command = ["elan", "run", "leanprover/lean4:v4.36.0", *command]
             results[name] = check(command)
     errors = validate(args.profile, results)
     report = {"profile": args.profile, "checks": results, "errors": errors,
