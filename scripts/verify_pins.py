@@ -11,7 +11,7 @@ from pathlib import Path
 
 from provision import ROOT, PINS, local_env
 
-LYNX_COMMIT = "f57c29fd3756fa4ae5bc5ab620376e1ae9c6950b"
+LYNX_COMMIT = "0ff5b1353532b66b5d8ad9439cb5edd34614382b"
 ELIXIR = "1.20.5"
 OTP = "29.1.2"
 UV = "0.12.6"
