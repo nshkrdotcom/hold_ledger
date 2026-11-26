@@ -1,12 +1,13 @@
-"""Offline checks and live-checkout patch validation for the pinned Lynx migration.
+"""Offline checks and patch validation for the pinned Lynx package.
 
 A source-only pass is not equivalent to Lean compilation or kernel acceptance.
-When deps/lynx exists, test the patch against pristine Git blobs at its exact pin.
+When the Hex package is installed, exercise patching inside a Git worktree.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -40,30 +41,36 @@ class LynxUpgradeIntegrationTest(unittest.TestCase):
                 self.assertIn(fragment, source)
         self.assertNotIn('SYNTHETIC UNKNOWABLE', source)
 
-    def test_patch_applies_to_exact_pinned_git_blobs_when_present(self) -> None:
+    def test_patch_applies_inside_a_worktree_when_package_is_present(self) -> None:
+        from prepare_lynx import prepare
+
         dependency = ROOT / "deps/lynx"
-        if not (dependency / ".git").exists():
-            self.skipTest("deps/lynx not present; requires a provisioned checkout")
-        from verify_pins import LYNX_COMMIT
-        sha = subprocess.check_output(
-            ["git", "-C", str(dependency), "rev-parse", "HEAD"], text=True,
-        ).strip()
-        self.assertEqual(sha, LYNX_COMMIT, "Lynx checkout is not pinned to expected commit")
+        if not (dependency / ".hex").is_file():
+            self.skipTest("Lynx Hex package is not installed")
+        patch_path = "verification/patches/lynx-parallel-runner.patch"
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp)
-            # Private TMPDIRs may live inside a check snapshot Git worktree.
-            # Prevent git apply from discovering that enclosing repository.
-            subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
+            worktree = Path(tmp)
+            subprocess.run(["git", "init", "--quiet"], cwd=worktree, check=True)
+            target = worktree / "deps/lynx"
             for name in ("Lean/Lynx/Runner.lean", "lib/lynx/commands.ex"):
-                data = subprocess.check_output(
-                    ["git", "-C", str(dependency), "show", f"HEAD:{name}"]
-                )
                 file = target / name
                 file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(data)
-            patch_file = ROOT / "verification/patches/lynx-parallel-runner.patch"
-            subprocess.run(["git", "apply", "--check", str(patch_file)], cwd=target, check=True)
-            subprocess.run(["git", "apply", str(patch_file)], cwd=target, check=True)
+                file.write_bytes((dependency / name).read_bytes())
+            patch_file = worktree / patch_path
+            patch_file.parent.mkdir(parents=True)
+            patch_file.write_bytes((ROOT / patch_path).read_bytes())
+
+            # The installed package may already have been prepared by local_run.
+            env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(target.parent))
+            reverse = ["git", "apply", "--reverse"]
+            if subprocess.run([*reverse, "--check", str(patch_file)], cwd=target,
+                              env=env, capture_output=True).returncode == 0:
+                subprocess.run([*reverse, str(patch_file)], cwd=target, env=env, check=True)
+
+            with patch("prepare_lynx.ROOT", worktree):
+                prepare()
+                prepare()
+
             runner = (target / "Lean/Lynx/Runner.lean").read_text()
             self.assertIn('private def elabOptions (async : Bool)', runner)
             self.assertIn('for snapshot in tree.getAll do', runner)

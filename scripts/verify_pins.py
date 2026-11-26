@@ -7,22 +7,40 @@ import platform
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 from provision import ROOT, PINS, local_env
 
-LYNX_COMMIT = "0ff5b1353532b66b5d8ad9439cb5edd34614382b"
+LYNX_VERSION = "0.1.0"
+LYNX_CHECKSUM = "f67219a26b66856fffa9e30f0ae9fcd1d2849b4694d31f10bb0fea83e4cdf751"
 ELIXIR = "1.20.5"
 OTP = "29.1.2"
 UV = "0.12.6"
 PYTHON = "3.13.15"
 
 
-def command(argv: list[str]) -> str:
-    result = subprocess.run(argv, cwd=ROOT, env=local_env(), capture_output=True, text=True)
+def command(argv: list[str], **env_overrides: str) -> str:
+    env = dict(local_env(), **env_overrides)
+    result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True)
     if result.returncode:
         raise RuntimeError(f"Pinned command failed (exit {result.returncode}): {argv[0:2]}")
     return (result.stdout + result.stderr).strip()
+
+
+def lynx_version() -> str:
+    check = f"""
+    dep = Enum.find(Mix.Dep.load_and_cache(), &(&1.app == :lynx))
+    lock = Mix.Dep.Lock.read()[:lynx]
+
+    with %Mix.Dep{{scm: Hex.SCM, requirement: "{LYNX_VERSION}"}} <- dep,
+         {{:hex, :lynx, "{LYNX_VERSION}", _, _, _, "hexpm", "{LYNX_CHECKSUM}"}} <- lock,
+         :ok <- Hex.SCM.lock_status(Keyword.put(dep.opts, :lock, lock)) do
+      IO.write("{LYNX_VERSION}")
+    else
+      _ -> Mix.raise("Installed Lynx package or lock does not match the Hex release pin")
+    end
+    """
+    return command(["mix", "run", "--no-compile", "--no-start", "--no-deps-check", "-e", check],
+                   MIX_ENV="test")
 
 
 def main() -> int:
@@ -32,12 +50,6 @@ def main() -> int:
             raise RuntimeError("Only Ubuntu 26.04 x86_64 is a claimed supported runner")
         if (ROOT / "lean-toolchain").read_text().strip() != PINS["lean_toolchain"]:
             raise RuntimeError("Lean pin drift")
-        mix_spec = (ROOT / "mix.exs").read_text()
-        if f'ref: "{LYNX_COMMIT}"' not in mix_spec:
-            raise RuntimeError("mix.exs Lynx full SHA mismatch")
-        lock = (ROOT / "mix.lock").read_text()
-        if LYNX_COMMIT not in lock:
-            raise RuntimeError("mix.lock Lynx full SHA mismatch")
         outputs = {
             "elixir": command(["elixir", "--version"]),
             "otp": command(["elixir", "-e",
@@ -48,7 +60,7 @@ def main() -> int:
             "python": command(["uv", "run", "--locked", "python", "--version"]),
             "lean": command(["lean", "--version"]),
             "lake": command(["lake", "--version"]),
-            "lynx": command(["git", "-C", "deps/lynx", "rev-parse", "HEAD"]),
+            "lynx": lynx_version(),
         }
         if ELIXIR not in outputs["elixir"] or "compiled with Erlang/OTP 29" not in outputs["elixir"]:
             raise RuntimeError("Elixir build version drift")
@@ -62,8 +74,6 @@ def main() -> int:
             raise RuntimeError("Lean version drift")
         if "Lake version 5.0.0" not in outputs["lake"]:
             raise RuntimeError("Lake version drift")
-        if outputs["lynx"] != LYNX_COMMIT:
-            raise RuntimeError("Resolved Lynx source does not match committed mix.lock")
         print(json.dumps({"status": "PASS", "runtime": outputs, "platform": os_release}, indent=2))
         return 0
     except (RuntimeError, OSError, ValueError) as error:

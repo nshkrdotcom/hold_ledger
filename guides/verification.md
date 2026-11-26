@@ -25,9 +25,9 @@ PO-B5/voided establish one-step terminal absorption; PO-C3 lifts identity,
 terminal preservation, approval evidence and independent-oracle agreement to
 proper finite event histories.
 
-This checkout pins Lynx `0ff5b1353532b66b5d8ad9439cb5edd34614382b`,
-with Lean 4.36.0. The local source applies the maintained patch in
-`verification/patches/lynx-parallel-runner.patch`. The runner supplies exact
+This checkout pins Lynx `0.1.0` from Hex with Lean 4.36.0. Local tooling applies
+`verification/patches/lynx-parallel-runner.patch` to the installed package.
+The runner supplies exact
 import plans and compiled artifacts to `scripts/verify_modules.py`, which
 checks independent modules in isolated processes. The pinned upstream runner
 can also elaborate non-law commands and preludes asynchronously inside those
@@ -249,7 +249,7 @@ event terms on valid ledgers. `run/2` is specified for proper finite event
 lists. Effects are pure descriptions of intended processor actions.
 The precise executable `requires:` and `expects:` are in each law file.
 
-The [pinned Lynx README](https://github.com/josevalim/lynx/blob/0ff5b1353532b66b5d8ad9439cb5edd34614382b/README.md#disclaimer) describes human design and review of the Elixir code, translation layer and Erlang runtime model. It also states that coding agents produced the proofs and Lean deserialization layer with limited review. Kernel checking validates the resulting proof terms against their statements; it does not establish that deserialization and translation faithfully represent the source program. Review those boundaries separately from proof authorship.
+The [pinned Lynx README](https://hex.pm/packages/lynx/0.1.0/files/README.md#disclaimer) describes human design and review of the Elixir code, translation layer and Erlang runtime model. It also states that coding agents produced the proofs and Lean deserialization layer with limited review. Kernel checking validates the resulting proof terms against their statements; it does not establish that deserialization and translation faithfully represent the source program. Review those boundaries separately from proof authorship.
 
 Proofs do not establish the compiler/translator's correctness, authenticated
 processor outcomes, receiver deduplication, durable hardware flushes, BEAM/OS

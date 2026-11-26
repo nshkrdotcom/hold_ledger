@@ -34,10 +34,7 @@ defmodule HoldLedger.MixProject do
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4.8", only: :dev, runtime: false},
       {:ex_doc, "~> 0.40.4", only: :dev, runtime: false},
-      {:lynx,
-       git: "https://github.com/josevalim/lynx.git",
-       ref: "0ff5b1353532b66b5d8ad9439cb5edd34614382b",
-       only: :test},
+      {:lynx, "0.1.0", only: :test},
       {:stream_data, "~> 1.4.0", only: :test, runtime: false}
     ]
   end

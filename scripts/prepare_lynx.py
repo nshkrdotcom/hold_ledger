@@ -1,4 +1,5 @@
-"""Apply the maintained module-runner extension to the pinned local Lynx checkout."""
+"""Apply the maintained module-runner extension to the installed Lynx package."""
+import os
 from pathlib import Path
 import subprocess
 
@@ -10,11 +11,14 @@ def prepare() -> None:
     patch = ROOT / 'verification/patches/lynx-parallel-runner.patch'
     if not dependency.is_dir():
         return
-    if subprocess.run(['git', 'apply', '--reverse', '--check', str(patch)], cwd=dependency,
-                      capture_output=True).returncode == 0:
+    # Apply from the package root, even when it sits inside a Git worktree.
+    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(dependency.parent))
+    command = ['git', 'apply']
+    if subprocess.run([*command, '--reverse', '--check', str(patch)], cwd=dependency,
+                      env=env, capture_output=True).returncode == 0:
         return
-    subprocess.run(['git', 'apply', '--check', str(patch)], cwd=dependency, check=True)
-    subprocess.run(['git', 'apply', str(patch)], cwd=dependency, check=True)
+    subprocess.run([*command, '--check', str(patch)], cwd=dependency, env=env, check=True)
+    subprocess.run([*command, str(patch)], cwd=dependency, env=env, check=True)
 
 
 if __name__ == '__main__':

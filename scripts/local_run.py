@@ -15,14 +15,12 @@ parser.add_argument("command", nargs=argparse.REMAINDER)
 args = parser.parse_args()
 if not args.command:
     parser.error("a command is required")
-# Mix must resolve a new git checkout *before* its version-specific patch is
-# applied. Attempting to apply the new patch to yesterday's checkout prevents
-# `mix deps.get` from running at all.
+# Fetch the locked Hex package before applying its version-specific patch.
 deps_get = args.command[:2] == ["mix", "deps.get"]
 if not deps_get:
     prepare()
-# Git dependencies are not path dependencies: rebuild the changed command host
-# before entering a test command, rather than relying on Mix to notice the patch.
+# Rebuild the patched command host before test commands because Mix tracks
+# Hex dependencies by their lock entries.
 mode = os.environ.get("MIX_ENV", "dev")
 if "MIX_ENV=test" in args.command or "test" in args.command or "precommit" in args.command:
     mode = "test"
@@ -34,7 +32,7 @@ if args.cwd.resolve() == ROOT and mode == "test" and "mix" in args.command:
     beam = build / "lib/lynx/ebin/Elixir.Lynx.Commands.beam"
     action = args.command[args.command.index("mix") + 1:]
     if action and action[0] not in ("deps.get", "deps.compile") and source.exists():
-        # Mix may retain an unpatched/stale BEAM despite changed Git dependency
+        # Mix may retain an unpatched/stale BEAM despite changed dependency
         # files. A content fingerprint also catches timestamp-preserving restores.
         fingerprint = hashlib.sha256(source.read_bytes()).hexdigest()
         stamp = beam.parent / ".hold_ledger_lynx_commands_sha256"
