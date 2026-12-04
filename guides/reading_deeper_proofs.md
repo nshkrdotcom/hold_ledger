@@ -120,7 +120,7 @@ true = Spec.request_eligible?(s, 11, 100)
   Ledger.request(s, 11, 100)
 ```
 
-Now read `test/laws/po_a2_test.exs`. The conclusion requires both the exact updated tuple and equality with `Spec.expected_step/2`. A valid state alone would not require admission. The law delegates its proof to `«po_a2/3»` in `test/support/lean/Request.lean`.
+Now read [`po_a2_test.exs`](../test/laws/po_a2_test.exs#L11). The conclusion requires both the exact updated tuple and equality with `Spec.expected_step/2`. A valid state alone would not require admission. The law delegates its proof to `«po_a2/3»` in [`Request.lean`](../test/support/lean/Request.lean#L65).
 
 Read this opening excerpt alongside the complete theorem in `Request.lean`:
 
@@ -172,7 +172,7 @@ Before running it, explain why changing the admission comparison from `>` to `>=
 
 ## Follow lookup through a list
 
-Admission needs to establish that a key is absent. Duplicate handling needs to establish that a key is present. Both rely on agreement between `Ledger.find/2` and `Spec.lookup/2`. Open `test/support/lean/Lookup.lean` at `«po_a4_duplicate/4»`, the theorem used in the [crash course](formal_verification_crash_course.md#read-a-ledger-law).
+Admission needs to establish that a key is absent. Duplicate handling needs to establish that a key is present. Both rely on agreement between `Ledger.find/2` and `Spec.lookup/2`. Open [`Lookup.lean`](../test/support/lean/Lookup.lean#L11) at `«po_a4_duplicate/4»`, the theorem used in the [crash course](formal_verification_crash_course.md#read-the-duplicate-request-law).
 
 The theorem derives this shape fact from validity:
 
@@ -199,7 +199,7 @@ theorem append_empty (xs : List Nat) : xs ++ [] = xs := by
 
 Run `uv run --locked python scripts/local_run.py lean tmp/append_empty.lean`. Success exits with status zero and no output.
 
-The `nil` case handles the empty list. In the `cons` case, `ih` is the **inductive hypothesis**: appending `[]` leaves the shorter tail unchanged. `change` exposes the recursive append on the tail; `rw [ih]` replaces `tail ++ []` with `tail`, making the two sides equal. `test/support/lean/CoreLookup.lean` uses `fun_induction Elixir.HoldLedger.Spec.«lookup/2» es k` to follow the recursive branches of the translated lookup function. That is functional induction: its cases and inductive hypotheses come from the function’s recursion, rather than directly from the `nil` and `cons` constructors of a native list.
+The `nil` case handles the empty list. In the `cons` case, `ih` is the **inductive hypothesis**: appending `[]` leaves the shorter tail unchanged. `change` exposes the recursive append on the tail; `rw [ih]` replaces `tail ++ []` with `tail`, making the two sides equal. [`CoreLookup.lean`](../test/support/lean/CoreLookup.lean#L58) uses `fun_induction Elixir.HoldLedger.Ledger.«find/2» es k` to follow the recursive branches of the translated lookup function. That is functional induction: its cases and inductive hypotheses come from the function’s recursion, rather than directly from the `nil` and `cons` constructors of a native list.
 
 The shared theorem connects independently implemented lookups over proper entry lists. Check that assumption before reusing the theorem for another state domain.
 
@@ -245,13 +245,13 @@ Run `uv run --locked python scripts/local_run.py lean tmp/toy_run.lean`. It chec
 
 The history `[2, 0]` cannot run from state `0`: the zero step returns `none`, so it cannot satisfy the success premise of `next`. The relation says only what its constructors require.
 
-The production relation `Committed` in `test/support/lean/Recovery.lean` follows the same pattern. Its `next` constructor requires a translated `Composite.step/2` result wrapped in `Except.ok`, followed by a committed tail. That result may describe a rejected ledger operation: `Except.ok` means evaluation succeeded. The states and events are `Lynx.Term` values, while the history itself is a native Lean list.
+The production relation `Committed` in [`Recovery.lean`](../test/support/lean/Recovery.lean#L11) follows the same pattern. Its `next` constructor requires a translated `Composite.step/2` result wrapped in `Except.ok`, followed by a committed tail. That result may describe a rejected ledger operation: `Except.ok` means evaluation succeeded. The states and events are `Lynx.Term` values, while the history itself is a native Lean list.
 
 ## Decide what the proof leaves to the runtime
 
 The name `Committed` invites a question about persistence. Its constructors let us answer precisely: what evidence must exist before a history counts as committed?
 
-As a final exercise, open `test/support/lean/Recovery.lean` and answer:
+As a final exercise, open [`Recovery.lean`](../test/support/lean/Recovery.lean#L11) and answer:
 
 1. What does `Committed.empty` say about the initial and final states?
 2. Which result must `Composite.step/2` return for `Committed.next` to apply?

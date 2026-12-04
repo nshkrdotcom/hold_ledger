@@ -16,9 +16,9 @@ Run the full command only when you need full acceptance, and retain its results.
 
 ## Coverage and tools
 
-`verification/obligations.json` records the required group identities and fully
+[`verification/obligations.json`](../verification/obligations.json) records the required group identities and fully
 qualified theorem names independently of execution results. The catalog in
-`verification/laws.json` lists the registered proof groups; the [inspection command](#run-checks) reports the inventory for this checkout.
+[`verification/laws.json`](../verification/laws.json) lists the registered proof groups; the [inspection command](#run-checks) reports the inventory for this checkout.
 `supported` means a proof implementation is available;
 only a matching successful execution report establishes acceptance. Every declared proof obligation must be checked; the catalog is not a claim that the latest source has already passed. PO-B5/declined and
 PO-B5/voided establish one-step terminal absorption; PO-C3 lifts identity,
@@ -26,9 +26,9 @@ terminal preservation, approval evidence and independent-oracle agreement to
 proper finite event histories.
 
 This checkout pins Lynx `0.1.0` from Hex with Lean 4.36.0. Local tooling applies
-`verification/patches/lynx-parallel-runner.patch` to the installed package.
+[`verification/patches/lynx-parallel-runner.patch`](../verification/patches/lynx-parallel-runner.patch) to the installed package.
 The runner supplies exact
-import plans and compiled artifacts to `scripts/verify_modules.py`, which
+import plans and compiled artifacts to [`scripts/verify_modules.py`](../scripts/verify_modules.py), which
 checks independent modules in isolated processes. The pinned upstream runner
 can also elaborate non-law commands and preludes asynchronously inside those
 processes; the maintained patch audits the resulting declarations only after
@@ -139,7 +139,7 @@ identity, terminal and authorization lemmas. The Step, Replay, Oracle and Histor
 modules compose those results. Laws in `test/laws/` retain the executable
 `requires:` and `expects:` contracts and cite checked theorems.
 
-`test/support/proof_case.ex` adapts the pinned Lynx translation/runner APIs. It
+[`test/support/proof_case.ex`](../test/support/proof_case.ex) adapts the pinned Lynx translation/runner APIs. It
 generates shared contract predicates directly from the law declarations,
 translates Ledger, Spec, Composite, Outbox, Attempts, Environment and Exposure,
 then loads the Lean theory before checking each
@@ -163,10 +163,10 @@ The duplicate proof uses helper lemmas and generated contracts:
 
 | Source | Role |
 |---|---|
-| `test/support/lean/CoreLookup.lean` | Relates the independently written `Ledger.find/2` and `Spec.lookup/2` by induction: prove the empty-list case, then each entry using the remaining list's result. |
-| `test/support/lean/Lookup.lean` | Uses lookup compatibility and state shape to prove the duplicate and conflict contracts. |
-| Generated `ProofContracts` | Supplies predicates derived from the law declarations; the shared theorem must establish those predicates. |
-| `test/laws/po_a4_duplicate_test.exs` | States the executable law and cites its shared theorem. |
+| [`test/support/lean/CoreLookup.lean`](../test/support/lean/CoreLookup.lean) | Relates the independently written `Ledger.find/2` and `Spec.lookup/2` by induction: prove the empty-list case, then each entry using the remaining list's result. |
+| [`test/support/lean/Lookup.lean`](../test/support/lean/Lookup.lean) | Uses lookup compatibility and state shape to prove the duplicate and conflict contracts. |
+| Generated [`ProofContracts`](../test/support/proof_case.ex#L49) | Supplies predicates derived from the law declarations; the shared theorem must establish those predicates. |
+| [`test/laws/po_a4_duplicate_test.exs`](../test/laws/po_a4_duplicate_test.exs) | States the executable law and cites its shared theorem. |
 
 `Spec.proper_entries?/1` establishes a list ending in `[]`, containing correctly shaped entries with integer keys, positive integer amounts and known statuses. That lets lookup proofs reason about list entries rather than arbitrary malformed terms. Uniqueness and accounting are additional parts of `Spec.valid?/1`.
 

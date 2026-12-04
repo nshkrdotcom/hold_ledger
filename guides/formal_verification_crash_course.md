@@ -369,7 +369,7 @@ This command checks the unchanged baseline; it does **not** apply the patches. [
 
 ### Read the duplicate-request law
 
-Open `test/laws/po_a4_duplicate_test.exs`. The PO-A4 duplicate law says: on a valid ledger, if a key is already recorded at the same positive amount, retrying that request returns the original state, `:duplicate`, and no effects.
+Open [`po_a4_duplicate_test.exs`](../test/laws/po_a4_duplicate_test.exs#L11). The PO-A4 duplicate law says: on a valid ledger, if a key is already recorded at the same positive amount, retrying that request returns the original state, `:duplicate`, and no effects.
 
 ```elixir
 law(po_a4_duplicate(s, key, amount, status),
@@ -393,7 +393,7 @@ true = Spec.valid?(s)
 {^s, :duplicate, []} = Ledger.request(s, 11, 300)
 ```
 
-The `exact` line applies a shared theorem in `test/support/lean/Lookup.lean`. Its argument needs two facts. The following are **statement excerpts**, not executable Lean files; the proof bodies are omitted.
+The `exact` line applies a shared theorem in [`Lookup.lean`](../test/support/lean/Lookup.lean#L11). Its argument needs two facts. The following are **statement excerpts**, not executable Lean files; the proof bodies are omitted.
 
 ```lean
 have shaped : ∀ s, Elixir.HoldLedger.Spec.«valid?/1» s = Except.ok Lynx.Term.true →
@@ -402,7 +402,7 @@ have shaped : ∀ s, Elixir.HoldLedger.Spec.«valid?/1» s = Except.ok Lynx.Term
   ...
 ```
 
-Read it as: every valid state has five tuple fields and a well-formed entry list. Then the lookup-compatibility statement, supported by the argument in `CoreLookup.lean`:
+Read it as: every valid state has five tuple fields and a well-formed entry list. Then the lookup-compatibility statement, supported by the argument in [`CoreLookup.lean`](../test/support/lean/CoreLookup.lean#L90):
 
 ```lean
 have compatible : ∀ es k, Elixir.HoldLedger.Spec.«proper_entries?/1» es = Except.ok Lynx.Term.true →
@@ -422,7 +422,7 @@ uv run --locked python scripts/run_laws.py --slug po_a4_duplicate --stage proofs
   --report tmp/verification/po_a4-learning.json
 ```
 
-Here `--slug po_a4_duplicate` selects the duplicate-request [group](#group-and-slug) registered in `verification/laws.json`. This is a focused proof attempt, not full acceptance. As a checkpoint, explain PO-A4's precondition, conclusion and lookup dependency without looking at the tactic bodies.
+Here `--slug po_a4_duplicate` selects the duplicate-request [group](#group-and-slug) registered in [`laws.json`](../verification/laws.json). This is a focused proof attempt, not full acceptance. As a checkpoint, explain PO-A4's precondition, conclusion and lookup dependency without looking at the tactic bodies.
 
 ## Why should you believe a passing proof?
 
@@ -493,7 +493,7 @@ A **law** is a Lynx contract declared with `law`. A **proof obligation** is a re
 
 ### Group and slug
 
-A **group** is a selectable verification unit that can contain several theorems. Its **slug** (such as `po_a4_duplicate`) is passed to `--slug`. `verification/laws.json` registers groups, while `verification/obligations.json` inventories the required claims.
+A **group** is a selectable verification unit that can contain several theorems. Its **slug** (such as `po_a4_duplicate`) is passed to `--slug`. [`laws.json`](../verification/laws.json) registers groups, while `verification/obligations.json` inventories the required claims.
 
 ### Precondition and hypothesis
 

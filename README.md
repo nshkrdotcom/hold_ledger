@@ -67,14 +67,52 @@ At that review, keep separate records of reproduced defects, established propert
 
 A passing proof that finds no bug may pay for itself by settling a real uncertainty. It may also make the next redesign easier. But as proof production gets cheaper, the temptation to prove everything will grow. Spend first on the questions that can change a decision or protect something consequential. And know what evidence would justify stopping.
 
-## Choose where to start
+## Start here: Explore the formal verification
 
-If you're new to Lean, start with the crash course. You'll run a small proof, break a capacity check, and write a law. Then read Reading deeper proofs for the shared lemmas and induction used by the ledger. The agent and review guides are a separate track.
+Go straight to the Lynx contracts and Lean proofs without learning the ledger first.
+
+### Where to find the code
+
+| I want to explore… | Start here |
+|---|---|
+| Lynx laws and Elixir contracts | `test/laws/`, starting with the [duplicate-request law](test/laws/po_a4_duplicate_test.exs#L11) and its executable `requires:` and `expects:` clauses |
+| Lean theorems and proofs | `test/support/lean/`, starting with [`Lookup.lean`](test/support/lean/Lookup.lean#L11), and [L1’s inline Lean postlude](test/laws/l1_find_test.exs#L30) |
+| Implementation/specification correspondence | [Pure Ledger](lib/hold_ledger/ledger.ex), [independent Elixir Spec](lib/hold_ledger/spec.ex), and [one-step agreement on valid states](test/support/lean/Oracle.lean#L263) |
+| Abstract models and invariants | [Typed attempt model](test/support/lean/AttemptSafety.lean) and [exposure pair invariant proofs](test/support/lean/ExposureModel.lean) |
+| Custom Lynx integration | [ProofCase adapter](test/support/proof_case.ex), [support-module manifest](test/support/lean/library.json), and [local runner patch](verification/patches/lynx-parallel-runner.patch) |
+| Obligations and coverage | [Registered groups](verification/laws.json), [required obligations and native theorem anchors](verification/obligations.json), and [historical baseline](verification/baseline.json) |
+| Verification execution | [Law runner](scripts/run_laws.py), [full acceptance helper](scripts/check_full.sh), and [commands and generated evidence paths](guides/verification.md#run-checks) |
+| Ordinary tests | [StreamData properties](test/hold_ledger_property_test.exs), [runtime integration tests](test/hold_ledger_runtime_test.exs), and [fault and mutation checks](guides/testing.md) |
+
+### Recommended proofs to read
+
+1. **Duplicate requests.** A matching key and amount return the original state, `:duplicate`, and no effects, including for terminal entries. The proof uses state shape and lookup agreement to select the reducer branch. [PO-A4 law](test/laws/po_a4_duplicate_test.exs#L11) · [Lean proof](test/support/lean/Lookup.lean#L11)
+2. **Lookup agreement.** Both lookups return the same value on proper entry lists. Functional induction follows the recursive branches of translated `Ledger.find/2`. L1 reuses the lemma in a group-local Lean postlude. [L1 law and postlude](test/laws/l1_find_test.exs) · [`compatible_1`](test/support/lean/CoreLookup.lean#L58)
+3. **Exact-fit admission.** Eligible requests must be admitted with exact counters and agree with the independent spec. Case analysis, shared lookup and accounting lemmas, and integer arithmetic prove a positive guarantee that an always-rejecting reducer would violate. [PO-A2 law](test/laws/po_a2_test.exs#L11) · [Lean proof](test/support/lean/Request.lean#L65)
+4. **Composite replay.** Folding the same events reconstructs the full composite state. Induction on `Committed` makes the modeled execution premise explicit and connects successful translated steps to replay. [Relation and theorem](test/support/lean/Recovery.lean#L11) · [Required native anchor](verification/obligations.json#L220)
+5. **Attempt history safety.** A bridge relates typed model steps to translated `Attempts.step/2`. The history theorem carries unique occupied slots and at-most-once retirement through finite sequences of logical events. [Step bridge](test/support/lean/AttemptSafety.lean#L554) · [History theorem](test/support/lean/AttemptSafety.lean#L621)
+
+### Follow a property from Elixir to Lean
+
+1. Compare [`Ledger.request/3`](lib/hold_ledger/ledger.ex#L78) with the independent [request case in `Spec.expected_step/2`](lib/hold_ledger/spec.ex#L264).
+2. Read the [PO-A2 contract](test/laws/po_a2_test.exs#L11). Eligibility implies exact admission and agreement with the spec.
+3. Follow [contract generation](test/support/proof_case.ex#L49) from the law to shared predicates, then [Lynx assembly](test/support/proof_case.ex#L114) from compiled Elixir to translated definitions and law obligations.
+4. Read the [Lean theorem](test/support/lean/Request.lean#L65) applied by the law’s proof body. It establishes that the translated postcondition returns true when the translated precondition does.
+5. Run the [focused PO-A2 check](guides/reading_deeper_proofs.md#follow-the-admission-proof) for a fresh proof result. [Full acceptance](guides/verification.md#run-checks) adds fresh exports, an axiom audit, and all six checker configurations.
+
+PO-A2 concerns translated pure functions under its hypotheses and relies on translation fidelity. Native theorems have their own domains, such as finite histories of logical attempt events. Runtime tests exercise concrete OTP and recovery traces. Processor deduplication and physical journal durability remain external assumptions. [Verification domains and limits](guides/verification.md#domains-and-limits)
+
+### Read the guides
+
+1. [Formal verification crash course](guides/formal_verification_crash_course.md) — learn the law syntax, inspect a generated Lean goal, and try an exact-fit mutation.
+2. [Reading deeper proofs](guides/reading_deeper_proofs.md) — follow shared lemmas, functional induction, and execution relations.
+3. [Architecture](guides/architecture.md#from-otp-to-a-proof) — locate the pure reducers and their boundary with OTP.
+4. [Verification](guides/verification.md) — inspect coverage and reproduce focused or full checks.
+
+### Other starting points
 
 | You want to… | Start here | What you'll do |
 |---|---|---|
-| Learn Lean through Elixir | [Formal verification crash course](guides/formal_verification_crash_course.md) | Run a small Lynx proof, inspect its Lean goal, catch an exact-fit bug and write a second law. You can read it without installing anything. |
-| Follow a maintained proof | [Reading deeper proofs](guides/reading_deeper_proofs.md) | Read predicates, shared lemmas, induction and finite histories. |
 | Run the code | [Getting started](guides/getting-started.md) | Set up the pinned tools and run the demo or a focused proof. |
 | Work with a coding agent | [Agentic verification](guides/agentic_verification.md) | Challenge a contract and check evidence without writing Lean tactics. |
 | Review agent-generated changes | [Human review](guides/human_review.md) | Decide whether a change fixes a proof or changes what is being proved. |
@@ -129,7 +167,7 @@ uv run --locked python scripts/run_laws.py --slug po_a4_duplicate --stage proofs
   --report tmp/verification/po_a4-learning.json
 ```
 
-This is a focused development check, not whole-repository acceptance. The [crash course](guides/formal_verification_crash_course.md#read-a-ledger-law) walks through this law’s witness, statement and shared Lean proof after a smaller example. [Verification](guides/verification.md#run-checks) covers the full proof/export pipeline and its prerequisites.
+This is a focused development check, not whole-repository acceptance. The [crash course](guides/formal_verification_crash_course.md#read-the-duplicate-request-law) walks through this law’s witness, statement and shared Lean proof after a smaller example. [Verification](guides/verification.md#run-checks) covers the full proof/export pipeline and its prerequisites.
 
 ## The ledger in a few steps
 
@@ -177,7 +215,7 @@ The pinned Lynx README reports human design and review of the translation layer 
 
 Tests and proofs answer related but different questions. An ExUnit assertion checks a particular history; a StreamData property samples many histories; a Lean proof establishes its *stated theorem* for every input satisfying its assumptions. A valid-state preservation proof alone would allow a ledger that refuses every request. Hold Ledger therefore includes positive-admission laws, identity and effect laws, finite-history properties, and deliberately broken mutations that challenge them.
 
-Try [planting the exact-fit bug](guides/formal_verification_crash_course.md#plant-a-bug-and-watch-the-checks): change `>` to `>=`, keep the law fixed, and see the test, property and proof attempt fail. The [mutation catalog](guides/testing.md#deliberate-mutations) extends that exercise to ten ledger faults.
+Try [planting the exact-fit bug](guides/formal_verification_crash_course.md#break-the-code-keep-the-law): change `>` to `>=`, keep the law fixed, and see the test, property and proof attempt fail. The [mutation catalog](guides/testing.md#deliberate-mutations) extends that exercise to ten ledger faults.
 
 Lynx and the checkers process the claim in these steps:
 
